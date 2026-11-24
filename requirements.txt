@@ -1,0 +1,9 @@
+sentinelhub
+rasterio
+numpy
+numba
+opencv-python
+pandas
+matplotlib
+seaborn
+python-dotenv

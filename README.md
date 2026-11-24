@@ -30,6 +30,44 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Project structure
+
+```
+dana-flood-analysis/
+├── main.py
+├── config.py
+├── benchmark.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+└── src/
+    ├── __init__.py
+    ├── types.py
+    ├── download/        __init__.py, sentinel.py
+    ├── preprocessing/   __init__.py, loaders.py
+    ├── indices/         __init__.py, ndwi.py
+    ├── detection/       __init__.py, masks.py
+    ├── analysis/        __init__.py, dataframe.py
+    └── visualization/   __init__.py, plots.py, video.py
+```
+
+| Module | Function | Input → Output | Owner |
+|---|---|---|---|
+| `config` | constants | `.env` → BBOX, dates, paths, credentials | A |
+| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | A |
+| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | A |
+| `preprocessing` | `load_s2` | tif → green, nir, clouds | A |
+| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | A |
+| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | A |
+| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | A |
+| `detection` | `water_mask` | NDWI or VV dB → water mask | B |
+| `detection` | `flood_mask` | water now, water before → flood mask | B |
+| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | B |
+| `visualization` | `plot_flooded_area` / `plot_flood_map` / `plot_benchmark` | DataFrame or arrays → PNG | B |
+| `visualization` | `make_timelapse` | frames by date → video | B |
+| `main` | `main` | — → full pipeline | B |
+
 ## Authors
 
 - 
