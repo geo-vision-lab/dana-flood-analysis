@@ -226,3 +226,4 @@ output/
 .venv/
 __pycache__/
 *.tif
+!test/**/*.tif
