@@ -59,7 +59,7 @@ def main() -> None:
     # Nota: si aparece "[benchmark] 'numba_gpu' omitido ... libNVVM cannot be found",
     #   instala CUDA Toolkit ≥ 11.0 desde https://developer.nvidia.com/cuda-downloads
     #   y vuelve a ejecutar. Las implementaciones numpy y numba_cpu se ejecutan siempre.
-    plot_benchmark(run_benchmark([256, 512, 1024]), OUTPUT_DIR / "benchmark.png")
+    plot_benchmark(run_benchmark([512, 1024, 2048, 4096]), OUTPUT_DIR / "benchmark.png")
 
     if df is not None:
         plot_flooded_area(df, OUTPUT_DIR / "flooded_area.png")
