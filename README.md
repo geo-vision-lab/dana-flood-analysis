@@ -30,6 +30,36 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+### System prerequisites
+
+**CUDA Toolkit ≥ 11.0** (optional) — required only for the GPU benchmark (`ndwi_numba_gpu`). Without it, the GPU run is automatically skipped and a warning is printed; numpy and numba_cpu still run. Download from [developer.nvidia.com/cuda-downloads](https://developer.nvidia.com/cuda-downloads).
+
+### Running without satellite credentials
+
+The repository includes sample GeoTIFF files under `test/` covering the Valencia area around the October 2024 DANA event. Copy them to `data/raw/` to run the full pipeline without any account:
+
+```bash
+cp test/s2/*.tif data/raw/s2/
+cp test/s1/*.tif data/raw/s1/
+python main.py
+```
+
+### Downloading fresh satellite imagery (optional)
+
+To download up-to-date Sentinel-1 and Sentinel-2 images for any area or date range, you need a free [Copernicus Data Space (CDSE)](https://dataspace.copernicus.eu/) account and an OAuth2 client:
+
+1. Register at [dataspace.copernicus.eu](https://dataspace.copernicus.eu/)
+2. Go to [shapps.dataspace.copernicus.eu/dashboard](https://shapps.dataspace.copernicus.eu/dashboard/) → **User settings** → **OAuth clients** → **+ Create**
+3. Choose **Client Credentials** flow, copy the **Client ID** and **Client Secret**
+4. Create a `.env` file in the project root (copy from `.env.example`):
+
+```
+CDSE_CLIENT_ID=your_client_id
+CDSE_CLIENT_SECRET=your_client_secret
+```
+
+5. Run `python main.py` — it will download the images defined in `config.py` (bounding box and date range) and cache them in `data/raw/` for future runs.
+
 ## Project structure
 
 ```
