@@ -47,6 +47,12 @@ function evaluatePixel(sample) {
 }
 """
 
+# DataCollection.SENTINEL2_L2A y SENTINEL1_IW apuntan al endpoint clásico de Sentinel Hub.
+# Para CDSE hay que crear colecciones derivadas con la URL del servicio de CDSE.
+_CDSE_URL = "https://sh.dataspace.copernicus.eu"
+_S2_CDSE = DataCollection.SENTINEL2_L2A.define_from("cdse-sentinel-2-l2a", service_url=_CDSE_URL)
+_S1_CDSE = DataCollection.SENTINEL1_IW.define_from("cdse-sentinel-1-iw", service_url=_CDSE_URL)
+
 
 def _make_config() -> SHConfig:
     config = SHConfig()
@@ -98,7 +104,7 @@ def download_s2(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
     size = bbox_to_dimensions(sh_bbox, resolution=RESOLUTION)
 
     paths = []
-    for d in _search_dates(DataCollection.SENTINEL2_L2A, sh_bbox, fecha_ini, fecha_fin, config):
+    for d in _search_dates(_S2_CDSE, sh_bbox, fecha_ini, fecha_fin, config):
         out_path = RAW_S2_DIR / f"{d}.tif"
         if out_path.exists():
             paths.append(out_path)
@@ -106,7 +112,7 @@ def download_s2(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
         request = SentinelHubRequest(
             evalscript=EVALSCRIPT_S2,
             input_data=[SentinelHubRequest.input_data(
-                data_collection=DataCollection.SENTINEL2_L2A,
+                data_collection=_S2_CDSE,
                 time_interval=(d.isoformat(), d.isoformat()),
                 mosaicking_order="leastCC",
             )],
@@ -130,7 +136,7 @@ def download_s1(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
     size = bbox_to_dimensions(sh_bbox, resolution=RESOLUTION)
 
     paths = []
-    for d in _search_dates(DataCollection.SENTINEL1_IW, sh_bbox, fecha_ini, fecha_fin, config):
+    for d in _search_dates(_S1_CDSE, sh_bbox, fecha_ini, fecha_fin, config):
         out_path = RAW_S1_DIR / f"{d}.tif"
         if out_path.exists():
             paths.append(out_path)
@@ -138,7 +144,7 @@ def download_s1(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
         request = SentinelHubRequest(
             evalscript=EVALSCRIPT_S1,
             input_data=[SentinelHubRequest.input_data(
-                data_collection=DataCollection.SENTINEL1_IW,
+                data_collection=_S1_CDSE,
                 time_interval=(d.isoformat(), d.isoformat()),
             )],
             responses=[SentinelHubRequest.output_response("default", MimeType.TIFF)],

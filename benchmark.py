@@ -22,11 +22,17 @@ def run_benchmark(sizes: list[int], repeats: int = 5) -> pd.DataFrame:
     Returns a DataFrame with columns: impl, size, seconds.
     """
     rows = []
+    warm = np.random.rand(64, 64).astype(np.float32)
     for name, func in implementations:
+        # warm-up: fuerza la compilación JIT antes de medir
+        try:
+            func(warm, warm)
+        except Exception:
+            pass
         for size in sizes:
             times = []
-            green_sim = np.random.rand(size, size)
-            nir_sim = np.random.rand(size, size)
+            green_sim = np.random.rand(size, size).astype(np.float32)
+            nir_sim = np.random.rand(size, size).astype(np.float32)
             try:
                 for i in range(repeats):
                     init = time.time()
