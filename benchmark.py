@@ -27,16 +27,19 @@ def run_benchmark(sizes: list[int], repeats: int = 5) -> pd.DataFrame:
             times = []
             green_sim = np.random.rand(size, size)
             nir_sim = np.random.rand(size, size)
-            for i in range(repeats):
-                init = time.time()
-                func(green_sim, nir_sim)
-                end = time.time()
-                times.append(end - init)
-            rows.append({
-                "impl": name,
-                "size": size,
-                "seconds": np.mean(times),
-            })
+            try:
+                for i in range(repeats):
+                    init = time.time()
+                    func(green_sim, nir_sim)
+                    end = time.time()
+                    times.append(end - init)
+                rows.append({
+                    "impl": name,
+                    "size": size,
+                    "seconds": np.mean(times),
+                })
+            except Exception as e:
+                print(f"[benchmark] '{name}' omitido (size={size}): {e}")
     return pd.DataFrame(rows)
 
 

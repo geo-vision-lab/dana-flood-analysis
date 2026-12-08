@@ -43,11 +43,10 @@ def main() -> None:
     }
 
     # ---------------------------------------------------------------
-    # --- PARTE LAUTARO: detección + análisis -----------------------
+    # --- detección + análisis -----------------------
     # ---------------------------------------------------------------
     # Recibe: ndwi_data (dict fecha→FloatArray), s1_data (dict fecha→FloatArray),
-    #         s2_data (dict fecha→{"green","nir","clouds"})
-    # Debe rellenar:
+    #   s2_data (dict fecha→{"green","nir","clouds"})
     #   masks_by_date : dict[date, DateMasks]  ← build_dataframe lo necesita
     #   df            : pd.DataFrame           ← plot_flooded_area lo necesita
     #   timelapse_frames : dict[date, tuple[FloatArray, BoolArray]]  ← make_timelapse
