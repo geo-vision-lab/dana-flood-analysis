@@ -17,7 +17,7 @@ def ndwi_numpy(green: FloatArray, nir: FloatArray) -> FloatArray:
 @njit(parallel=True)
 def ndwi_numba_cpu(green: FloatArray, nir: FloatArray) -> FloatArray:
     rows, columns = green.shape
-    ndwi_array: np.ndarray = np.zeros((rows, columns))
+    ndwi_array = np.zeros((rows, columns))
 
     for i in prange(rows):
         for j in range(columns):
@@ -38,7 +38,7 @@ def _ndwi_kernel(green: FloatArray, nir: FloatArray, out: FloatArray) -> None:
 # Función ndwi_numba_gpu - Requiere bandas green y nir.
 def ndwi_numba_gpu(green: FloatArray, nir: FloatArray) -> FloatArray:
     rows, columns = green.shape
-    Nthreads: int = 16
+    Nthreads = 16
     out = np.zeros((rows, columns))
 
     threads_per_block = (Nthreads, Nthreads)
