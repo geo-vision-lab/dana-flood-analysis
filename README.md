@@ -98,7 +98,3 @@ dana-flood-analysis/
 | `visualization` | `make_timelapse` | frames by date → video | Builds an MP4 timelapse with one frame per date, painting the flood mask over the background image | B |
 | `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
 
-## Authors
-
-- 
-- 
