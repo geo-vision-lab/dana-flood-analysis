@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 from src.types import BoolArray, FloatArray, Sensor
 
-# Función Otsu - Limpia array de posibles NAN. Calcula umbral de Otsu en la escala original del array
 def otsu_threshold(arr: FloatArray) -> float:
+    """Compute an Otsu threshold robust to outliers (clips to 1–99 percentile)."""
     vals = arr[~np.isnan(arr)]
     lo, hi = np.percentile(vals, [1, 99])
     vals = np.clip(vals, lo, hi)
@@ -15,9 +15,8 @@ def otsu_threshold(arr: FloatArray) -> float:
     return float(lo + t_u8 / 255 * (hi - lo))
 
 
-# Función water_mask - Requiere NDWI o VV en dB y el sensor.
-# Operación: Otsu + apertura/cierre OpenCV; S2 agua > umbral, S1 agua < umbral.
 def water_mask(index_or_s1: FloatArray, sensor: Sensor = "S2") -> BoolArray:
+    """Classify water pixels with Otsu; applies morphological open/close to remove noise."""
     t = otsu_threshold(index_or_s1)
     # Diferenciamos S1 de S2 porque la primera ejecución de OTSU sobre S1 no determina correctamente el umbral.
     if sensor == "S2":
@@ -35,9 +34,8 @@ def water_mask(index_or_s1: FloatArray, sensor: Sensor = "S2") -> BoolArray:
     return m.astype(bool)
 
 
-# Función flood_mask - Requiere máscaras de agua actual y previa.
-# Operación: water_now AND NOT water_before.
 def flood_mask(water_now: BoolArray, water_before: BoolArray) -> BoolArray:
+    """Return pixels classified as water now but not before (flooded extent)."""
     if water_now.shape != water_before.shape:
         raise ValueError("Water mask shape mismatch")
     return  water_now & ~water_before
