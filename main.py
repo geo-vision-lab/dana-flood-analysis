@@ -56,6 +56,9 @@ def main() -> None:
     # ---------------------------------------------------------------
 
     # --- Visualización ---
+    # Nota: si aparece "[benchmark] 'numba_gpu' omitido ... libNVVM cannot be found",
+    #   instala CUDA Toolkit ≥ 11.0 desde https://developer.nvidia.com/cuda-downloads
+    #   y vuelve a ejecutar. Las implementaciones numpy y numba_cpu se ejecutan siempre.
     plot_benchmark(run_benchmark([256, 512, 1024]), OUTPUT_DIR / "benchmark.png")
 
     if df is not None:
