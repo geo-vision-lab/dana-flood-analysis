@@ -52,21 +52,21 @@ dana-flood-analysis/
     └── visualization/   __init__.py, plots.py, video.py
 ```
 
-| Module | Function | Input → Output | Owner |
-|---|---|---|---|
-| `config` | constants | `.env` → BBOX, dates, paths, credentials | A |
-| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | A |
-| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | A |
-| `preprocessing` | `load_s2` | tif → green, nir, clouds | A |
-| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | A |
-| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | A |
-| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | A |
-| `detection` | `water_mask` | NDWI or VV dB → water mask | B |
-| `detection` | `flood_mask` | water now, water before → flood mask | B |
-| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | B |
-| `visualization` | `plot_flooded_area` / `plot_flood_map` / `plot_benchmark` | DataFrame or arrays → PNG | B |
-| `visualization` | `make_timelapse` | frames by date → video | B |
-| `main` | `main` | — → full pipeline | B |
+| Module | Function | Input → Output | Description | Owner |
+|---|---|---|---|---|
+| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) | A |
+| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | Authenticates with CDSE and downloads optical Sentinel-2 images (green, NIR, cloud mask) for the given area and date range | A |
+| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | Same as above for Sentinel-1 radar images (VV polarisation), which see through clouds | A |
+| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) | A |
+| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle | A |
+| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | Computes (green − nir) / (green + nir) per pixel. Positive = water, negative = land. Three implementations: plain NumPy, Numba CPU parallel, and Numba CUDA (one thread per pixel) | A |
+| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | Times the three NDWI implementations on synthetic arrays of increasing size and returns a DataFrame for comparison | A |
+| `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing | B |
+| `detection` | `flood_mask` | water now, water before → flood mask | Subtracts permanent water bodies (river, lake, sea) by computing water_now AND NOT water_before, leaving only flood-caused water | B |
+| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | Converts pixel counts to hectares and assembles a Pandas DataFrame with one row per date (sensor, water ha, flooded ha, cloud %) | B |
+| `visualization` | `plot_flooded_area` / `plot_flood_map` / `plot_benchmark` | DataFrame or arrays → PNG | Plots flooded area over time, overlays the flood mask on the satellite image, and shows CPU vs GPU benchmark times | B |
+| `visualization` | `make_timelapse` | frames by date → video | Builds an MP4 timelapse with one frame per date, painting the flood mask over the background image | B |
+| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
 
 ## Authors
 
