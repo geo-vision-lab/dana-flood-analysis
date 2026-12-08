@@ -9,6 +9,8 @@ import cv2
 # Banda 0 → verde (B03) | Banda 1 → infrarrojo cercano (B08) | Banda 2 → SCL (clasificación por píxel)
 
 
+# Función load_s2 - Requiere ruta a un tif S2.
+# Operación: devuelve {"green", "nir", "clouds"}; clouds = SCL en clases 3, 8, 9, 10.
 def load_s2(path: Path) -> dict[str, FloatArray | BoolArray]:
     """Load Sentinel-2 GeoTIFF; returns green, nir and cloud mask (SCL classes 3,8,9,10)."""
     with rasterio.open(path) as src:
@@ -20,6 +22,8 @@ def load_s2(path: Path) -> dict[str, FloatArray | BoolArray]:
     return {"green": green,"nir": nir, "clouds": cloud_masc}
 
 
+# Función load_s1 - Requiere ruta a un tif S1.
+# Operación: VV a dB (10*log10) + filtro de mediana OpenCV.
 def load_s1(path: Path) -> FloatArray:
     """Load Sentinel-1 GeoTIFF; converts VV to dB and applies median filter to remove speckle."""
     with rasterio.open(path) as src:
