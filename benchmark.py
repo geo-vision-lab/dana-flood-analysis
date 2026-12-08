@@ -1,12 +1,39 @@
 from __future__ import annotations
 
+import time
+
+import numpy as np
 import pandas as pd
+
+from src.indices.ndwi import ndwi_numpy, ndwi_numba_cpu, ndwi_numba_gpu
+
+implementations = [
+    ("numpy", ndwi_numpy),
+    ("numba_cpu", ndwi_numba_cpu),
+    ("numba_gpu", ndwi_numba_gpu),
+]
 
 
 # Función run_benchmark - Requiere tamaños de imagen y repeticiones.
 # Operación: tiempos de las tres versiones del NDWI (columnas impl, size, seconds).
 def run_benchmark(sizes: list[int], repeats: int = 5) -> pd.DataFrame:
-    raise NotImplementedError
+    rows = []
+    for name, func in implementations:
+        for size in sizes:
+            times = []
+            green_sim = np.random.rand(size, size)
+            nir_sim = np.random.rand(size, size)
+            for i in range(repeats):
+                init = time.time()
+                func(green_sim, nir_sim)
+                end = time.time()
+                times.append(end - init)
+            rows.append({
+                "impl": name,
+                "size": size,
+                "seconds": np.mean(times),
+            })
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
