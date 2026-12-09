@@ -41,6 +41,6 @@ def water_mask(index_or_s1: FloatArray, sensor: Sensor = "S2") -> BoolArray:
 # Operación: water_now AND NOT water_before.
 def flood_mask(water_now: BoolArray, water_before: BoolArray) -> BoolArray:
     """Return pixels classified as water now but not before (flooded extent)."""
-    if water_now.shape != water_before.shape:
-        raise ValueError("Water mask shape mismatch")
-    return  water_now & ~water_before
+    h = min(water_now.shape[0], water_before.shape[0])
+    w = min(water_now.shape[1], water_before.shape[1])
+    return water_now[:h, :w] & ~water_before[:h, :w]
