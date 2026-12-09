@@ -73,7 +73,9 @@ def main() -> None:
     for f in s2_ok:
         nubes = s2_data[f]["clouds"]
         agua = water_mask(np.where(nubes, np.nan, ndwi_data[f]), "S2")
-        flood = flood_mask(agua, agua_ref_s2) & ~nubes_ref_s2
+        flood = flood_mask(agua, agua_ref_s2)
+        h, w = flood.shape
+        flood = flood & ~nubes_ref_s2[:h, :w]
         d = date.fromisoformat(f)
         masks_by_date[d] = {"sensor": "S2", "water": agua, "flood": flood, "clouds": nubes}
         timelapse_frames[d] = (ndwi_data[f], flood)
