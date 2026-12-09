@@ -44,4 +44,16 @@ def plot_flood_map(background: FloatArray, flood: BoolArray, out_path: Path) -> 
 # Función plot_benchmark - Requiere tiempos del benchmark y ruta de salida.
 # Operación: compara segundos por implementación y tamaño.
 def plot_benchmark(times: pd.DataFrame, out_path: Path) -> Path:
-    raise NotImplementedError
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for impl, grupo in times.groupby("impl"):
+        grupo = grupo.sort_values("size")
+        ax.plot(grupo["size"], grupo["seconds"], marker="o", label=impl)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Tamaño de imagen (píxeles por lado)")
+    ax.set_ylabel("Segundos")
+    ax.legend()
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
