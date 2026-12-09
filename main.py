@@ -33,15 +33,21 @@ def main() -> None:
 
     # --- Descarga (opcional: solo si hay credenciales en .env) ---
     if CDSE_CLIENT_ID and CDSE_CLIENT_SECRET:
+        print("[1/5] Descargando imágenes Sentinel-2 desde CDSE...")
         download_s2(BBOX, DATE_START, DATE_END)
+        print("[1/5] Descargando imágenes Sentinel-1 desde CDSE...")
         download_s1(BBOX, DATE_START, DATE_END)
-    # Si no hay credenciales se usan los .tif ya presentes en data/raw/
+    else:
+        print("[1/5] Sin credenciales — usando .tif existentes en data/raw/")
 
     # --- Preprocesado ---
+    print("[2/5] Cargando y preprocesando imágenes...")
     s2_data = {Path(p).stem: load_s2(p) for p in sorted(RAW_S2_DIR.glob("*.tif"))}
     s1_data = {Path(p).stem: load_s1(p) for p in sorted(RAW_S1_DIR.glob("*.tif"))}
+    print(f"      S2: {len(s2_data)} fechas | S1: {len(s1_data)} fechas")
 
     # --- Índices ---
+    print("[3/5] Calculando NDWI...")
     ndwi_data = {
         fecha: ndwi_numpy(d["green"], d["nir"])
         for fecha, d in s2_data.items()
@@ -55,6 +61,7 @@ def main() -> None:
     #   masks_by_date : dict[date, DateMasks]  ← build_dataframe lo necesita
     #   df            : pd.DataFrame           ← plot_flooded_area lo necesita
     #   timelapse_frames : dict[date, tuple[FloatArray, BoolArray]]  ← make_timelapse
+    print("[4/5] Detectando inundación y construyendo análisis...")
     max_nubes = 0.30
     masks_by_date = {}
     timelapse_frames = {}
@@ -85,6 +92,7 @@ def main() -> None:
     # ---------------------------------------------------------------
 
     # --- Visualización ---
+    print("[5/5] Generando visualizaciones...")
     # Nota: si aparece "[benchmark] 'numba_gpu' omitido ... libNVVM cannot be found",
     #   instala CUDA Toolkit ≥ 11.0 desde https://developer.nvidia.com/cuda-downloads
     #   y vuelve a ejecutar. Las implementaciones numpy y numba_cpu se ejecutan siempre.
@@ -106,3 +114,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    print("Pipeline completado. Resultados en", OUTPUT_DIR)
