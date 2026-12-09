@@ -9,22 +9,23 @@ import pandas as pd
 from config import DATE_EVENT
 from src.types import BoolArray, FloatArray
 
+
 # Función plot_flooded_area - Requiere DataFrame de análisis y ruta de salida.
 # Operación: gráfica de hectáreas de agua e inundadas por fecha.
 def plot_flooded_area(df: pd.DataFrame, out_path: Path) -> Path:
-   out_path.parent.mkdir(parents=True, exist_ok=True)
-   fig,ax = plt.subplots(figsize=(10,5))
-   for sensor, grupo in df.groupby("sensor"):
-       ax.plot(grupo["fecha"], grupo["ha_inundadas"], marker="o", label=sensor)
-   ax.axvline(DATE_EVENT, color="red", linestyle="--", label="DANA(29-10)")
-   ax.set_xlabel("Fecha")
-   ax.set_ylabel("Inundadas")
-   ax.legend()
-   fig.autofmt_xdate(rotation=90)
-   fig.tight_layout()
-   fig.savefig(out_path, dpi=150, bbox_inches="tight")
-   plt.close(fig)
-   return out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for sensor, grupo in df.groupby("sensor"):
+        ax.plot(grupo["fecha"], grupo["ha_inundadas"], marker="o", label=sensor)
+    ax.axvline(DATE_EVENT, color="red", linestyle="--", label="DANA (29-10)")
+    ax.set_xlabel("Fecha")
+    ax.set_ylabel("Hectáreas inundadas")
+    ax.legend()
+    fig.autofmt_xdate(rotation=90)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
 
 
 # Función plot_flood_map - Requiere fondo, máscara de inundación y ruta de salida.
