@@ -18,6 +18,32 @@ Temporal analysis of the areas affected by the October 2024 DANA flood in Valenc
 - Compare CPU and GPU implementations of the image processing steps.
 - Generate plots and a timelapse video of the results.
 
+## Results
+
+### Flood extent — before and after the DANA event
+
+The red overlay marks pixels classified as flooded (water detected after the event that was dry before it). The south-eastern area corresponds to the rice fields and wetlands around La Albufera, which suffered the most severe inundation.
+
+| Before (2024-10-01) | After (2024-10-31) |
+|---|---|
+| ![Pre-event flood map](docs/flood_map_pre_event.png) | ![Post-event flood map](docs/flood_map_post_event.png) |
+
+### Flooded area over time
+
+Both Sentinel-1 (radar, all-weather) and Sentinel-2 (optical) are used. The vertical dashed line marks the DANA event on 29 October 2024.
+
+![Flooded area chart](docs/flooded_area.png)
+
+**Why do the S1 and S2 lines differ?** Sentinel-2 (optical) gives stable, consistent readings and is the primary source for this analysis. Sentinel-1 (radar) can see through clouds — which makes it useful when S2 images are blocked — but its backscatter signal is sensitive to surface roughness: wind over water, irrigation patterns in the rice fields, and speckle noise cause the S1 hectare estimates to oscillate. The long-term upward trend in both sensors after 29-10 reflects the actual flood extent stabilising around 2 700 ha.
+
+A CSV with all computed values (date, sensor, water ha, flooded ha, cloud %) is saved to `output/flooded_area.csv` on each run.
+
+### NDWI benchmark — numpy vs numba_cpu vs numba_gpu
+
+NDWI (Normalized Difference Water Index) is computed three ways. The chart shows wall-clock seconds on a log scale for arrays of increasing size. `numba_gpu` requires CUDA Toolkit and is skipped automatically if not available.
+
+![Benchmark](docs/benchmark.png)
+
 ## Setup
 
 ```bash
@@ -60,6 +86,16 @@ CDSE_CLIENT_SECRET=your_client_secret
 
 5. Run `python main.py` — it will download the images defined in `config.py` (bounding box and date range) and cache them in `data/raw/` for future runs.
 
+## Output files
+
+| File | Description |
+|---|---|
+| `output/flooded_area.csv` | Date, sensor, water ha, flooded ha, cloud % — one row per date |
+| `output/flooded_area.png` | Time-series chart of flooded hectares (S1 + S2) |
+| `output/flood_map_YYYY-MM-DD.png` | Flood overlay on satellite image for each S2 date |
+| `output/timelapse.mp4` | Animation of all S2 flood maps in chronological order |
+| `output/benchmark.png` | NDWI computation time: numpy vs numba_cpu vs numba_gpu |
+
 ## Project structure
 
 ```
@@ -71,6 +107,7 @@ dana-flood-analysis/
 ├── .env.example
 ├── .gitignore
 ├── README.md
+├── docs/              key output images (committed for README display)
 └── src/
     ├── __init__.py
     ├── types.py
@@ -97,4 +134,3 @@ dana-flood-analysis/
 | `visualization` | `plot_flooded_area` / `plot_flood_map` / `plot_benchmark` | DataFrame or arrays → PNG | Plots flooded area over time, overlays the flood mask on the satellite image, and shows CPU vs GPU benchmark times | B |
 | `visualization` | `make_timelapse` | frames by date → video | Builds an MP4 timelapse with one frame per date, painting the flood mask over the background image | B |
 | `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
-

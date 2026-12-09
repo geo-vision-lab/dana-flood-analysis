@@ -91,6 +91,7 @@ def main() -> None:
                             "flood": flood_mask(agua, agua_ref_s1), "clouds": None}
 
     df = build_dataframe(masks_by_date)
+    df.to_csv(OUTPUT_DIR / "flooded_area.csv", index=False, date_format="%Y-%m-%d")
     # ---------------------------------------------------------------
 
     # --- Visualización ---
