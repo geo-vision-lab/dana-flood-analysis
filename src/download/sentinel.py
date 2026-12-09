@@ -121,7 +121,8 @@ def download_s2(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
             size=size,
             config=config,
         )
-        data = np.moveaxis(request.get_data()[0], -1, 0)  # (H,W,C) → (C,H,W)
+        raw = request.get_data()[0]
+        data = raw[np.newaxis, ...] if raw.ndim == 2 else np.moveaxis(raw, -1, 0)
         _save_tif(data, sh_bbox, out_path)
         paths.append(out_path)
     return paths
@@ -152,7 +153,8 @@ def download_s1(bbox: BBox, fecha_ini: date, fecha_fin: date) -> list[Path]:
             size=size,
             config=config,
         )
-        data = np.moveaxis(request.get_data()[0], -1, 0)  # (H,W,C) → (C,H,W)
+        raw = request.get_data()[0]
+        data = raw[np.newaxis, ...] if raw.ndim == 2 else np.moveaxis(raw, -1, 0)
         _save_tif(data, sh_bbox, out_path)
         paths.append(out_path)
     return paths
