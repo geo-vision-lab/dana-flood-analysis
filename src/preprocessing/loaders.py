@@ -1,33 +1,40 @@
 from __future__ import annotations
-from config import SCL_CLOUD_CLASSES
-import rasterio
-from pathlib import Path
-import numpy as np
-from src.types import BoolArray, FloatArray
-import cv2
 
-# Banda 0 → verde (B03) | Banda 1 → infrarrojo cercano (B08) | Banda 2 → SCL (clasificación por píxel)
+from pathlib import Path
+
+import cv2
+import numpy as np
+import rasterio
+
+from config import SCL_CLOUD_CLASSES
+from src.types import BoolArray, FloatArray
 
 
 # Función load_s2 - Requiere ruta a un tif S2.
 # Operación: devuelve {"green", "nir", "clouds"}; clouds = SCL en clases 3, 8, 9, 10.
 def load_s2(path: Path) -> dict[str, FloatArray | BoolArray]:
-    """Load Sentinel-2 GeoTIFF; returns green, nir and cloud mask (SCL classes 3,8,9,10)."""
     with rasterio.open(path) as src:
-        data = src.read() #devuelve un np.ndarray de forma (bandas, filas, columnas)
-        green = data[0]
-        nir = data[1]
-        scl = data[2]
-        cloud_masc=np.isin(scl, list(SCL_CLOUD_CLASSES)) #{3, 8, 9, 10} son los que nos dan info. de nubes
-    return {"green": green,"nir": nir, "clouds": cloud_masc}
+        data = src.read().astype(np.float32)
+        enteros = src.dtypes[0].startswith("uint")
+    green, nir, scl = data[0], data[1], data[2]
+    if enteros:
+        green = (green - 1000) / 10000
+        nir = (nir - 1000) / 10000
+    green = np.clip(green, 0, None)
+    nir = np.clip(nir, 0, None)
+    clouds = np.isin(scl, list(SCL_CLOUD_CLASSES))
+    return {"green": green, "nir": nir, "clouds": clouds}
 
 
 # Función load_s1 - Requiere ruta a un tif S1.
 # Operación: VV a dB (10*log10) + filtro de mediana OpenCV.
 def load_s1(path: Path) -> FloatArray:
-    """Load Sentinel-1 GeoTIFF; converts VV to dB and applies median filter to remove speckle."""
     with rasterio.open(path) as src:
-        data = src.read()
-        db_green = (10*np.log10(data[0])).astype(np.float32)
-        return cv2.medianBlur(db_green,3) #eliminar el ruido "speckle"
-
+        vv = src.read(1).astype(np.float32)
+    vv = np.where(vv > 0, vv, np.nan)
+    db = 10 * np.log10(vv)
+    sin_dato = np.isnan(db)
+    relleno = np.where(sin_dato, np.nanmedian(db), db).astype(np.float32)
+    filtrado = cv2.medianBlur(relleno, 3)
+    filtrado[sin_dato] = np.nan
+    return filtrado

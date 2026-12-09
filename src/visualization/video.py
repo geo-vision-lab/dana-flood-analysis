@@ -16,23 +16,18 @@ def make_timelapse(
     out_path: Path,
     fps: int = 2,
 ) -> Path:
-    """Generate a timelapse video with one frame per date (background + flood overlay)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    dates = sorted(frames)
-    first_bg, _ = frames[dates[0]]
-    height, width = first_bg.shape
-
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(str(out_path), fourcc, fps, (width, height))
-
-    for d in dates:
-        background, flood = frames[d]
-        lo, hi = background.min(), background.max()
-        norm = ((background - lo) / (hi - lo) * 255).astype(np.uint8)
-        frame = cv2.cvtColor(norm, cv2.COLOR_GRAY2BGR)
-        frame[flood] = (0, 0, 200)  # píxeles inundados en rojo (BGR)
-        writer.write(frame)
-
+    primero = next(iter(frames.values()))[0]
+    h, w = primero.shape[0] // 2 * 2, primero.shape[1] // 2 * 2
+    writer = cv2.VideoWriter(str(out_path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+    for fecha in sorted(frames):
+        fondo, flood = frames[fecha]
+        lo, hi = np.nanpercentile(fondo, [2, 98])
+        gris = np.clip((fondo - lo) / (hi - lo) * 255, 0, 255)
+        gris = np.nan_to_num(gris).astype(np.uint8)
+        img = cv2.cvtColor(gris, cv2.COLOR_GRAY2BGR)
+        img[flood] = (0.3 * img[flood] + 0.7 * np.array([0, 0, 255])).astype(np.uint8)
+        cv2.putText(img, fecha.isoformat(), (30, 80), cv2.FONT_HERSHEY_SIMPLEX, 2.5, (255, 255, 255), 5)
+        writer.write(img[:h, :w])
     writer.release()
     return out_path
