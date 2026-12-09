@@ -12,6 +12,7 @@ from config import (
     OUTPUT_DIR,
     RAW_S1_DIR,
     RAW_S2_DIR,
+    DATE_EVENT
 )
 from src.download.sentinel import download_s1, download_s2
 from src.indices.ndwi import ndwi_numpy
@@ -19,6 +20,10 @@ from src.preprocessing.loaders import load_s1, load_s2
 from src.visualization.plots import plot_benchmark, plot_flood_map, plot_flooded_area
 from src.visualization.video import make_timelapse
 from benchmark import run_benchmark
+from src.analysis.dataframe import build_dataframe
+from src.detection.masks import flood_mask, water_mask
+import numpy as np
+
 
 
 # Función main - Requiere config.py y, opcionalmente, credenciales en .env.
@@ -50,9 +55,33 @@ def main() -> None:
     #   masks_by_date : dict[date, DateMasks]  ← build_dataframe lo necesita
     #   df            : pd.DataFrame           ← plot_flooded_area lo necesita
     #   timelapse_frames : dict[date, tuple[FloatArray, BoolArray]]  ← make_timelapse
-    masks_by_date = {}       # TODO (Lautaro)
-    df = None                # TODO (Lautaro)
-    timelapse_frames = {}    # TODO (Lautaro)
+    max_nubes = 0.30
+    masks_by_date = {}
+    timelapse_frames = {}
+
+    s2_ok = [f for f in sorted(s2_data) if s2_data[f]["clouds"].mean() <= max_nubes]
+    ref_s2 = max(f for f in s2_ok if date.fromisoformat(f) < DATE_EVENT)
+    nubes_ref_s2 = s2_data[ref_s2]["clouds"]
+    agua_ref_s2 = water_mask(np.where(nubes_ref_s2, np.nan, ndwi_data[ref_s2]), "S2")
+    for f in s2_ok:
+        nubes = s2_data[f]["clouds"]
+        agua = water_mask(np.where(nubes, np.nan, ndwi_data[f]), "S2")
+        flood = flood_mask(agua, agua_ref_s2) & ~nubes_ref_s2
+        d = date.fromisoformat(f)
+        masks_by_date[d] = {"sensor": "S2", "water": agua, "flood": flood, "clouds": nubes}
+        timelapse_frames[d] = (ndwi_data[f], flood)
+
+    ref_s1 = max(f for f in s1_data if date.fromisoformat(f) < DATE_EVENT)
+    agua_ref_s1 = water_mask(s1_data[ref_s1], "S1")
+    for f in sorted(s1_data):
+        d = date.fromisoformat(f)
+        if d in masks_by_date:
+            continue
+        agua = water_mask(s1_data[f], "S1")
+        masks_by_date[d] = {"sensor": "S1", "water": agua,
+                            "flood": flood_mask(agua, agua_ref_s1), "clouds": None}
+
+    df = build_dataframe(masks_by_date)
     # ---------------------------------------------------------------
 
     # --- Visualización ---
