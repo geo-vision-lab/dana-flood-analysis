@@ -44,6 +44,8 @@ NDWI (Normalized Difference Water Index) is computed three ways. The chart shows
 
 ![Benchmark](docs/benchmark.png)
 
+**Why is numba_gpu slower?** NDWI is four arithmetic operations per pixel — a memory-bandwidth-bound task with very low compute intensity. The overhead of copying arrays from CPU RAM to GPU VRAM on every benchmark iteration dominates the actual GPU computation time. For this kind of simple element-wise operation, numpy's vectorised CPU execution and numba's parallel CPU threads outperform the GPU. GPU acceleration pays off when the computation per pixel is expensive enough to amortise the transfer cost.
+
 ## Setup
 
 ```bash
