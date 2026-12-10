@@ -19,7 +19,7 @@ def make_timelapse(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     primero = next(iter(frames.values()))[0]
     h, w = primero.shape[0] // 2 * 2, primero.shape[1] // 2 * 2
-    writer = cv2.VideoWriter(str(out_path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+    writer = cv2.VideoWriter(str(out_path), cv2.VideoWriter_fourcc(*"XVID"), fps, (w, h))
     for fecha in sorted(frames):
         fondo, flood = frames[fecha]
         lo, hi = np.nanpercentile(fondo, [2, 98])

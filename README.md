@@ -44,7 +44,7 @@ NDWI (Normalized Difference Water Index) is computed three ways. The chart shows
 
 ![Benchmark](docs/benchmark.png)
 
-**Why is numba_gpu slower?** NDWI is four arithmetic operations per pixel — a memory-bandwidth-bound task with very low compute intensity. The overhead of copying arrays from CPU RAM to GPU VRAM on every benchmark iteration dominates the actual GPU computation time. For this kind of simple element-wise operation, numpy's vectorised CPU execution and numba's parallel CPU threads outperform the GPU. GPU acceleration pays off when the computation per pixel is expensive enough to amortise the transfer cost.
+**Reading the chart:** `numba_cpu` is the fastest implementation overall, beating `numpy` by roughly 5× at 512 px and converging with it at 4096 px as both become memory-bandwidth-bound. `numba_gpu` is consistently the slowest — around 10× slower than the other two — because the GTX 1660 Ti must copy the full array from CPU RAM to GPU VRAM before each kernel launch, and for a four-operation formula like NDWI that transfer cost dwarfs the computation. GPU acceleration pays off when the work per pixel is high enough to amortise the transfer; for a simple index like NDWI on a consumer GPU it does not.
 
 ## Setup
 
@@ -95,7 +95,7 @@ CDSE_CLIENT_SECRET=your_client_secret
 | `output/flooded_area.csv` | Date, sensor, water ha, flooded ha, cloud % — one row per date |
 | `output/flooded_area.png` | Time-series chart of flooded hectares (S1 + S2) |
 | `output/flood_map_YYYY-MM-DD.png` | Flood overlay on satellite image for each S2 date |
-| `output/timelapse.mp4` | Animation of all S2 flood maps in chronological order |
+| `output/timelapse.avi` | Animation of all S2 flood maps in chronological order |
 | `output/benchmark.png` | NDWI computation time: numpy vs numba_cpu vs numba_gpu |
 
 ## Project structure

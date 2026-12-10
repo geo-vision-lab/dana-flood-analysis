@@ -105,7 +105,7 @@ def main() -> None:
         plot_flooded_area(df, OUTPUT_DIR / "flooded_area.png")
 
     if timelapse_frames:
-        make_timelapse(timelapse_frames, OUTPUT_DIR / "timelapse.mp4")
+        make_timelapse(timelapse_frames, OUTPUT_DIR / "timelapse.avi")
 
     if masks_by_date and df is not None:
         # un mapa por fecha usando la banda verde S2 como fondo
