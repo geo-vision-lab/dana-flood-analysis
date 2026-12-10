@@ -22,11 +22,12 @@ Temporal analysis of the areas affected by the October 2024 DANA flood in Valenc
 
 ### Flood extent — before and after the DANA event
 
-The red overlay marks pixels classified as flooded (water detected after the event that was dry before it). The south-eastern area corresponds to the rice fields and wetlands around La Albufera, which suffered the most severe inundation.
+The pipeline processes raw Sentinel-2 green-band imagery (left column) and applies NDWI + Otsu thresholding to produce a flood mask overlaid in red (right column). The south-eastern area corresponds to the rice fields and wetlands around La Albufera, which suffered the most severe inundation.
 
-| Before (2024-10-01) | After (2024-10-31) |
-|---|---|
-| ![Pre-event flood map](docs/flood_map_pre_event.png) | ![Post-event flood map](docs/flood_map_post_event.png) |
+|  | Raw Sentinel-2 (Band B03) | Flood detection overlay |
+|---|---|---|
+| **Before (2024-10-01)** | ![Raw pre-event](docs/raw_pre_event.png) | ![Flood map pre-event](docs/flood_map_pre_event.png) |
+| **After (2024-11-30)** | ![Raw post-event](docs/raw_post_event.png) | ![Flood map post-event](docs/flood_map_post_event.png) |
 
 ### Flooded area over time
 
