@@ -96,7 +96,8 @@ CDSE_CLIENT_SECRET=your_client_secret
 | `output/flooded_area.csv` | Date, sensor, water ha, flooded ha, cloud % — one row per date |
 | `output/flooded_area.png` | Time-series chart of flooded hectares (S1 + S2) |
 | `output/flood_map_YYYY-MM-DD.png` | Flood overlay on satellite image for each S2 date |
-| `output/timelapse.avi` | Animation of all S2 flood maps in chronological order |
+| `output/ndwi_map_YYYY-MM-DD.png` | NDWI map (blue = water, red = land) for each S2 date |
+| `output/timelapse.gif` | Animated GIF of all S2 flood maps in chronological order |
 | `output/benchmark.png` | NDWI computation time: numpy vs numba_cpu vs numba_gpu |
 
 ## Project structure

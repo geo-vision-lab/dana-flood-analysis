@@ -42,6 +42,18 @@ def plot_flood_map(background: FloatArray, flood: BoolArray, out_path: Path) -> 
     return out_path
 
 
+# Función plot_ndwi_map - Requiere array NDWI y ruta de salida.
+# Operación: colormap RdYlBu (azul=agua, rojo=tierra) con rango fijo [-0.5, 0.5].
+def plot_ndwi_map(ndwi: FloatArray, out_path: Path) -> Path:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(10, 10))
+    ax.imshow(ndwi, cmap="RdYlBu", vmin=-0.5, vmax=0.5)
+    ax.set_axis_off()
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
+
 # Función plot_benchmark - Requiere tiempos del benchmark y ruta de salida.
 # Operación: compara segundos por implementación y tamaño.
 def plot_benchmark(times: pd.DataFrame, out_path: Path) -> Path:

@@ -17,7 +17,7 @@ from config import (
 from src.download.sentinel import download_s1, download_s2
 from src.indices.ndwi import ndwi_numpy
 from src.preprocessing.loaders import load_s1, load_s2
-from src.visualization.plots import plot_benchmark, plot_flood_map, plot_flooded_area
+from src.visualization.plots import plot_benchmark, plot_flood_map, plot_flooded_area, plot_ndwi_map
 from src.visualization.video import make_timelapse
 from benchmark import run_benchmark
 from src.analysis.dataframe import build_dataframe
@@ -105,14 +105,14 @@ def main() -> None:
         plot_flooded_area(df, OUTPUT_DIR / "flooded_area.png")
 
     if timelapse_frames:
-        make_timelapse(timelapse_frames, OUTPUT_DIR / "timelapse.mp4")
+        make_timelapse(timelapse_frames, OUTPUT_DIR / "timelapse.gif")
 
     if masks_by_date and df is not None:
-        # un mapa por fecha usando la banda verde S2 como fondo
         for fecha, m in masks_by_date.items():
             bg = s2_data.get(str(fecha), {}).get("green")
             if bg is not None:
                 plot_flood_map(bg, m["flood"], OUTPUT_DIR / f"flood_map_{fecha}.png")
+                plot_ndwi_map(ndwi_data[str(fecha)], OUTPUT_DIR / f"ndwi_map_{fecha}.png")
 
 
 if __name__ == "__main__":
