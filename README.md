@@ -135,6 +135,9 @@ dana-flood-analysis/
 | `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing | B |
 | `detection` | `flood_mask` | water now, water before → flood mask | Subtracts permanent water bodies (river, lake, sea) by computing water_now AND NOT water_before, leaving only flood-caused water | B |
 | `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | Converts pixel counts to hectares and assembles a Pandas DataFrame with one row per date (sensor, water ha, flooded ha, cloud %) | B |
-| `visualization` | `plot_flooded_area` / `plot_flood_map` / `plot_benchmark` | DataFrame or arrays → PNG | Plots flooded area over time, overlays the flood mask on the satellite image, and shows CPU vs GPU benchmark times | B |
-| `visualization` | `make_timelapse` | frames by date → video | Builds an MP4 timelapse with one frame per date, painting the flood mask over the background image | B |
+| `visualization` | `plot_flooded_area` / `plot_flood_map` | DataFrame or arrays → PNG | Plots flooded area over time with event line and overlays the flood mask on the satellite image | B |
+| `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) | A |
+| `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale | B |
+| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background | A |
 | `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
+| `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown | A |
