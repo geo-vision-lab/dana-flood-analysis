@@ -138,6 +138,6 @@ dana-flood-analysis/
 | `visualization` | `plot_flooded_area` / `plot_flood_map` | DataFrame or arrays → PNG | Plots flooded area over time with event line and overlays the flood mask on the satellite image | B |
 | `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) | A |
 | `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale | B |
-| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background | A |
+| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background | B |
 | `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
 | `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown | A |
