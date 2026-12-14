@@ -125,11 +125,11 @@ dana-flood-analysis/
 
 | Module | Function | Input → Output | Description | Owner |
 |---|---|---|---|---|
-| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) | A |
+| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) | B |
 | `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | Authenticates with CDSE and downloads optical Sentinel-2 images (green, NIR, cloud mask) for the given area and date range | A |
 | `download` | `download_s1` | bbox, dates → S1 tifs (VV) | Same as above for Sentinel-1 radar images (VV polarisation), which see through clouds | A |
-| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) | A |
-| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle | A |
+| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) | A/B |
+| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle | A/B |
 | `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | Computes (green − nir) / (green + nir) per pixel. Positive = water, negative = land. Three implementations: plain NumPy, Numba CPU parallel, and Numba CUDA (one thread per pixel) | A |
 | `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | Times the three NDWI implementations on synthetic arrays of increasing size and returns a DataFrame for comparison | A |
 | `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing | B |
@@ -139,5 +139,6 @@ dana-flood-analysis/
 | `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) | A |
 | `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale | B |
 | `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background | B |
-| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | B |
+| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | A/B |
+| `test` | sample data | — → S1/S2 GeoTIFFs | Sentinel-1/2 sample images before and after the DANA | B |
 | `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown | A |
