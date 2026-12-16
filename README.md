@@ -43,7 +43,7 @@ Both Sentinel-1 (radar, all-weather) and Sentinel-2 (optical) are used. The vert
 
 ![Flooded area chart](docs/flooded_area.png)
 
-**Why do the S1 and S2 lines differ?** Sentinel-2 (optical) gives stable, consistent readings and is the primary source for this analysis. Sentinel-1 (radar) can see through clouds — which makes it useful when S2 images are blocked — but its backscatter signal is sensitive to surface roughness: wind over water, irrigation patterns in the rice fields, and speckle noise cause the S1 hectare estimates to oscillate. The long-term upward trend in both sensors after 29-10 reflects the actual flood extent stabilising around 2 700 ha.
+**Why do the S1 and S2 lines differ?** Sentinel-2 (optical) gives stable, consistent readings and is the primary source for this analysis. Sentinel-1 (radar) can see through clouds — which makes it useful when S2 images are blocked — but its backscatter signal is sensitive to surface roughness: wind over water, irrigation patterns in the rice fields, and speckle noise cause the S1 hectare estimates to oscillate. Sentinel-2 gives consistent readings around 800–900 ha of persistent flooding in the rice fields; Sentinel-1 peaks higher but its estimates are noisy due to surface-roughness effects.
 
 A CSV with all computed values (date, sensor, water ha, flooded ha, cloud %) is saved to `output/flooded_area.csv` on each run.
 
@@ -64,7 +64,7 @@ NDWI (Normalized Difference Water Index) is computed three ways. The chart shows
 ## Setup
 
 ```bash
-git clone https://github.com/<username>/dana-flood-analysis.git
+git clone https://github.com/geo-vision-lab/dana-flood-analysis.git
 cd dana-flood-analysis
 
 python -m venv .venv

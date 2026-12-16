@@ -16,11 +16,11 @@ def otsu_threshold(arr: FloatArray) -> float:
 
 def water_mask(index_or_s1: FloatArray, sensor: Sensor = "S2") -> BoolArray:
     t = otsu_threshold(index_or_s1)
-    # Diferenciamos S1 de S2 porque la primera ejecución de OTSU sobre S1 no determina correctamente el umbral.
+    # S1 radar backscatter is bimodal but inverted: a second Otsu pass on the
+    # sub-threshold population correctly isolates the low-backscatter water class.
     if sensor == "S2":
         mask = index_or_s1 > t
     else:
-        #Repitiendo Otsu se saca el umbral correcto
         t = otsu_threshold(index_or_s1[index_or_s1 < t])
         mask = index_or_s1 < t
 

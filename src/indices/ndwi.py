@@ -24,22 +24,21 @@ def ndwi_numba_cpu(green: FloatArray, nir: FloatArray) -> FloatArray:
 @cuda.jit
 def _ndwi_kernel(green: FloatArray, nir: FloatArray, out: FloatArray) -> None:
     rows, columns = out.shape
-    i, j = cuda.grid(2)  # posición del hilo en la rejilla 2D
-
+    i, j = cuda.grid(2)
     if i < rows and j < columns:
         out[i, j] = (green[i, j] - nir[i, j]) / (green[i, j] + nir[i, j])
 
 
 def ndwi_numba_gpu(green: FloatArray, nir: FloatArray) -> FloatArray:
     rows, columns = green.shape
-    Nthreads = 16
+    n_threads = 16
     out = np.zeros((rows, columns))
 
-    threads_per_block = (Nthreads, Nthreads)
-    # Número de bloques necesarios para cubrir toda la imagen (ceil division)
-    Nblocks_per_rows = (rows + Nthreads - 1) // Nthreads
-    Nblocks_per_columns = (columns + Nthreads - 1) // Nthreads
-    blocks_per_grid = (Nblocks_per_rows, Nblocks_per_columns)
+    threads_per_block = (n_threads, n_threads)
+    # ceil division to cover the full image
+    n_blocks_rows = (rows + n_threads - 1) // n_threads
+    n_blocks_cols = (columns + n_threads - 1) // n_threads
+    blocks_per_grid = (n_blocks_rows, n_blocks_cols)
 
     _ndwi_kernel[blocks_per_grid, threads_per_block](green, nir, out)
     return out

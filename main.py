@@ -3,27 +3,28 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import numpy as np
+
+from benchmark import run_benchmark
 from config import (
     BBOX,
     CDSE_CLIENT_ID,
     CDSE_CLIENT_SECRET,
     DATE_END,
+    DATE_EVENT,
     DATE_START,
+    MAX_CLOUD_FRACTION,
     OUTPUT_DIR,
     RAW_S1_DIR,
     RAW_S2_DIR,
-    DATE_EVENT
 )
+from src.analysis.dataframe import build_dataframe
+from src.detection.masks import flood_mask, water_mask
 from src.download.sentinel import download_s1, download_s2
 from src.indices.ndwi import ndwi_numpy
 from src.preprocessing.loaders import load_s1, load_s2
 from src.visualization.plots import plot_benchmark, plot_flood_map, plot_flooded_area, plot_ndwi_map
 from src.visualization.video import make_timelapse
-from benchmark import run_benchmark
-from src.analysis.dataframe import build_dataframe
-from src.detection.masks import flood_mask, water_mask
-import numpy as np
-
 
 
 def main() -> None:
@@ -52,11 +53,10 @@ def main() -> None:
     }
 
     print("[4/5] Detectando inundación y construyendo análisis...")
-    max_nubes = 0.30
     masks_by_date = {}
     timelapse_frames = {}
 
-    s2_ok = [f for f in sorted(s2_data) if s2_data[f]["clouds"].mean() <= max_nubes]
+    s2_ok = [f for f in sorted(s2_data) if s2_data[f]["clouds"].mean() <= MAX_CLOUD_FRACTION]
     ref_s2 = max(f for f in s2_ok if date.fromisoformat(f) < DATE_EVENT)
     nubes_ref_s2 = s2_data[ref_s2]["clouds"]
     agua_ref_s2 = water_mask(np.where(nubes_ref_s2, np.nan, ndwi_data[ref_s2]), "S2")

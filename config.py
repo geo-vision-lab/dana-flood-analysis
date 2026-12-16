@@ -18,12 +18,12 @@ DATE_END: date = date(2025, 1, 31)
 
 PIXEL_AREA_HA: float = 0.01
 SCL_CLOUD_CLASSES: frozenset[int] = frozenset({3, 8, 9, 10})
+MAX_CLOUD_FRACTION: float = 0.30
 
 ROOT: Path = Path(__file__).resolve().parent
 DATA_DIR: Path = ROOT / "data"
 RAW_S1_DIR: Path = DATA_DIR / "raw" / "s1"
 RAW_S2_DIR: Path = DATA_DIR / "raw" / "s2"
-PROCESSED_DIR: Path = DATA_DIR / "processed"
 OUTPUT_DIR: Path = ROOT / "output"
 
 CDSE_CLIENT_ID: str | None = os.getenv("CDSE_CLIENT_ID")
