@@ -10,8 +10,6 @@ from config import DATE_EVENT
 from src.types import BoolArray, FloatArray
 
 
-# Función plot_flooded_area - Requiere DataFrame de análisis y ruta de salida.
-# Operación: gráfica de hectáreas de agua e inundadas por fecha.
 def plot_flooded_area(df: pd.DataFrame, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -28,8 +26,6 @@ def plot_flooded_area(df: pd.DataFrame, out_path: Path) -> Path:
     return out_path
 
 
-# Función plot_flood_map - Requiere fondo, máscara de inundación y ruta de salida.
-# Operación: superpone la inundación sobre el fondo y guarda la figura.
 def plot_flood_map(background: FloatArray, flood: BoolArray, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(10, 10))
@@ -42,8 +38,6 @@ def plot_flood_map(background: FloatArray, flood: BoolArray, out_path: Path) -> 
     return out_path
 
 
-# Función plot_ndwi_map - Requiere array NDWI y ruta de salida.
-# Operación: colormap RdYlBu (azul=agua, rojo=tierra) con rango fijo [-0.5, 0.5].
 def plot_ndwi_map(ndwi: FloatArray, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(10, 10))
@@ -54,8 +48,6 @@ def plot_ndwi_map(ndwi: FloatArray, out_path: Path) -> Path:
     return out_path
 
 
-# Función plot_benchmark - Requiere tiempos del benchmark y ruta de salida.
-# Operación: compara segundos por implementación y tamaño.
 def plot_benchmark(times: pd.DataFrame, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(8, 5))

@@ -10,8 +10,6 @@ from config import SCL_CLOUD_CLASSES
 from src.types import BoolArray, FloatArray
 
 
-# Función load_s2 - Requiere ruta a un tif S2.
-# Operación: devuelve {"green", "nir", "clouds"}; clouds = SCL en clases 3, 8, 9, 10.
 def load_s2(path: Path) -> dict[str, FloatArray | BoolArray]:
     with rasterio.open(path) as src:
         data = src.read().astype(np.float32)
@@ -26,8 +24,6 @@ def load_s2(path: Path) -> dict[str, FloatArray | BoolArray]:
     return {"green": green, "nir": nir, "clouds": clouds}
 
 
-# Función load_s1 - Requiere ruta a un tif S1.
-# Operación: VV a dB (10*log10) + filtro de mediana OpenCV.
 def load_s1(path: Path) -> FloatArray:
     with rasterio.open(path) as src:
         vv = src.read(1).astype(np.float32)

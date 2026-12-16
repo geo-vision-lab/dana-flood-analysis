@@ -5,18 +5,12 @@ from numba import cuda, njit, prange
 
 from src.types import FloatArray
 
-# Función ndwi_numpy - Requiere bandas green y nir.
-# Operación: (green - nir) / (green + nir) con NumPy.
 def ndwi_numpy(green: FloatArray, nir: FloatArray) -> FloatArray:
-    """Compute NDWI = (green - nir) / (green + nir) using NumPy."""
     return (green - nir) / (green + nir)
 
 
-# Función ndwi_numba_cpu - Requiere bandas green y nir.
-# Operación: mismo cálculo pixel a pixel, filas en paralelo con Numba JIT.
 @njit(parallel=True)
 def ndwi_numba_cpu(green: FloatArray, nir: FloatArray) -> FloatArray:
-    """Compute NDWI pixel-by-pixel, parallelizing rows with Numba JIT."""
     rows, columns = green.shape
     ndwi_array = np.zeros((rows, columns))
 
@@ -36,10 +30,7 @@ def _ndwi_kernel(green: FloatArray, nir: FloatArray, out: FloatArray) -> None:
         out[i, j] = (green[i, j] - nir[i, j]) / (green[i, j] + nir[i, j])
 
 
-# Función ndwi_numba_gpu - Requiere bandas green y nir.
-# Operación: mismo cálculo en GPU, lanza un hilo por píxel con CUDA.
 def ndwi_numba_gpu(green: FloatArray, nir: FloatArray) -> FloatArray:
-    """Launch the NDWI CUDA kernel; organizes threads into a 2D grid."""
     rows, columns = green.shape
     Nthreads = 16
     out = np.zeros((rows, columns))
@@ -52,3 +43,6 @@ def ndwi_numba_gpu(green: FloatArray, nir: FloatArray) -> FloatArray:
 
     _ndwi_kernel[blocks_per_grid, threads_per_block](green, nir, out)
     return out
+
+
+

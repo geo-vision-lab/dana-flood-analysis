@@ -26,8 +26,6 @@ import numpy as np
 
 
 
-# Función main - Requiere config.py y, opcionalmente, credenciales en .env.
-# Operación: pipeline download → preprocessing → indices → detection → analysis → visualization.
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -53,14 +51,6 @@ def main() -> None:
         for fecha, d in s2_data.items()
     }
 
-    # ---------------------------------------------------------------
-    # --- detección + análisis -----------------------
-    # ---------------------------------------------------------------
-    # Recibe: ndwi_data (dict fecha→FloatArray), s1_data (dict fecha→FloatArray),
-    #   s2_data (dict fecha→{"green","nir","clouds"})
-    #   masks_by_date : dict[date, DateMasks]  ← build_dataframe lo necesita
-    #   df            : pd.DataFrame           ← plot_flooded_area lo necesita
-    #   timelapse_frames : dict[date, tuple[FloatArray, BoolArray]]  ← make_timelapse
     print("[4/5] Detectando inundación y construyendo análisis...")
     max_nubes = 0.30
     masks_by_date = {}
@@ -92,13 +82,9 @@ def main() -> None:
 
     df = build_dataframe(masks_by_date)
     df.to_csv(OUTPUT_DIR / "flooded_area.csv", index=False, date_format="%Y-%m-%d")
-    # ---------------------------------------------------------------
 
     # --- Visualización ---
     print("[5/5] Generando visualizaciones...")
-    # Nota: si aparece "[benchmark] 'numba_gpu' omitido ... libNVVM cannot be found",
-    #   instala CUDA Toolkit ≥ 11.0 desde https://developer.nvidia.com/cuda-downloads
-    #   y vuelve a ejecutar. Las implementaciones numpy y numba_cpu se ejecutan siempre.
     plot_benchmark(run_benchmark([512, 1024, 2048, 4096]), OUTPUT_DIR / "benchmark.png")
 
     if df is not None:

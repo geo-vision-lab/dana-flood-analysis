@@ -39,13 +39,19 @@ Both Sentinel-1 (radar, all-weather) and Sentinel-2 (optical) are used. The vert
 
 A CSV with all computed values (date, sensor, water ha, flooded ha, cloud %) is saved to `output/flooded_area.csv` on each run.
 
+### Flood evolution timelapse
+
+Animated GIF of all Sentinel-2 flood maps in chronological order. Each frame is one acquisition date; the flood mask (pixels detected as newly inundated) is overlaid in red over the green-band background image.
+
+![Timelapse](docs/timelapse.gif)
+
 ### NDWI benchmark — numpy vs numba_cpu vs numba_gpu
 
 NDWI (Normalized Difference Water Index) is computed three ways. The chart shows wall-clock seconds on a log scale for arrays of increasing size. `numba_gpu` requires CUDA Toolkit and is skipped automatically if not available.
 
 ![Benchmark](docs/benchmark.png)
 
-**Reading the chart:** `numba_cpu` is the fastest implementation overall, beating `numpy` by roughly 5× at 512 px and converging with it at 4096 px as both become memory-bandwidth-bound. `numba_gpu` is consistently the slowest — around 10× slower than the other two — because the GTX 1660 Ti must copy the full array from CPU RAM to GPU VRAM before each kernel launch, and for a four-operation formula like NDWI that transfer cost dwarfs the computation. GPU acceleration pays off when the work per pixel is high enough to amortise the transfer; for a simple index like NDWI on a consumer GPU it does not.
+**Reading the chart:** `numba_cpu` is the fastest implementation overall, beating `numpy` by roughly 5× at 512 px and converging with it at 4096 px as both become memory-bandwidth-bound. `numba_gpu` is consistently the slowest because the GPU must copy the full array from CPU RAM to GPU VRAM before each kernel launch; for a four-operation formula like NDWI that transfer cost dwarfs the computation. At 4096 px the transfer overhead closes the gap and `numba_gpu` matches `numpy`. GPU acceleration pays off when the work per pixel is high enough to amortise the transfer; for a simple index like NDWI on a consumer GPU it does not.
 
 ## Setup
 
@@ -123,22 +129,22 @@ dana-flood-analysis/
     └── visualization/   __init__.py, plots.py, video.py
 ```
 
-| Module | Function | Input → Output | Description | Owner |
-|---|---|---|---|---|
-| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) | B |
-| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | Authenticates with CDSE and downloads optical Sentinel-2 images (green, NIR, cloud mask) for the given area and date range | A |
-| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | Same as above for Sentinel-1 radar images (VV polarisation), which see through clouds | A |
-| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) | A/B |
-| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle | A/B |
-| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | Computes (green − nir) / (green + nir) per pixel. Positive = water, negative = land. Three implementations: plain NumPy, Numba CPU parallel, and Numba CUDA (one thread per pixel) | A |
-| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | Times the three NDWI implementations on synthetic arrays of increasing size and returns a DataFrame for comparison | A |
-| `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing | B |
-| `detection` | `flood_mask` | water now, water before → flood mask | Subtracts permanent water bodies (river, lake, sea) by computing water_now AND NOT water_before, leaving only flood-caused water | B |
-| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | Converts pixel counts to hectares and assembles a Pandas DataFrame with one row per date (sensor, water ha, flooded ha, cloud %) | B |
-| `visualization` | `plot_flooded_area` / `plot_flood_map` | DataFrame or arrays → PNG | Plots flooded area over time with event line and overlays the flood mask on the satellite image | B |
-| `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) | A |
-| `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale | B |
-| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background | B |
-| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise | A/B |
-| `test` | sample data | — → S1/S2 GeoTIFFs | Sentinel-1/2 sample images before and after the DANA | B |
-| `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown | A |
+| Module | Function | Input → Output | Description |
+|---|---|---|---|
+| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) |
+| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | Authenticates with CDSE and downloads optical Sentinel-2 images (green, NIR, cloud mask) for the given area and date range |
+| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | Same as above for Sentinel-1 radar images (VV polarisation), which see through clouds |
+| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) |
+| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle |
+| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | Computes (green − nir) / (green + nir) per pixel. Positive = water, negative = land. Three implementations: plain NumPy, Numba CPU parallel, and Numba CUDA (one thread per pixel) |
+| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | Times the three NDWI implementations on synthetic arrays of increasing size and returns a DataFrame for comparison |
+| `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing |
+| `detection` | `flood_mask` | water now, water before → flood mask | Subtracts permanent water bodies (river, lake, sea) by computing water_now AND NOT water_before, leaving only flood-caused water |
+| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | Converts pixel counts to hectares and assembles a Pandas DataFrame with one row per date (sensor, water ha, flooded ha, cloud %) |
+| `visualization` | `plot_flooded_area` / `plot_flood_map` | DataFrame or arrays → PNG | Plots flooded area over time with event line and overlays the flood mask on the satellite image |
+| `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) |
+| `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale |
+| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background |
+| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise |
+| `test` | sample data | — → S1/S2 GeoTIFFs | Sentinel-1/2 sample images before and after the DANA |
+| `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown |

@@ -10,8 +10,7 @@ from PIL import Image
 from src.types import BoolArray, FloatArray
 
 
-# Función make_timelapse - Genera un GIF animado con un frame por fecha.
-# Usa PIL para evitar dependencias de codecs de OpenCV.
+# PIL en vez de cv2.VideoWriter para evitar dependencias de codecs (falla en WSL2/Linux sin codec mp4v).
 def make_timelapse(
     frames: dict[date, tuple[FloatArray, BoolArray]],
     out_path: Path,

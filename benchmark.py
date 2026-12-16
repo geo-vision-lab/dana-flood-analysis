@@ -14,13 +14,7 @@ implementations = [
 ]
 
 
-# Función run_benchmark - Requiere tamaños de imagen y repeticiones.
-# Operación: tiempos de las tres versiones del NDWI (columnas impl, size, seconds).
 def run_benchmark(sizes: list[int], repeats: int = 5) -> pd.DataFrame:
-    """Benchmark the three NDWI implementations across image sizes.
-
-    Returns a DataFrame with columns: impl, size, seconds.
-    """
     rows = []
     warm = np.random.rand(64, 64).astype(np.float32)
     for name, func in implementations:
