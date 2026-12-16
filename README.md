@@ -20,9 +20,17 @@ Temporal analysis of the areas affected by the October 2024 DANA flood in Valenc
 
 ## Results
 
-### Flood extent — before and after the DANA event
+### NDWI — before and after the DANA event
 
-The pipeline processes raw Sentinel-2 green-band imagery (left column) and applies NDWI + Otsu thresholding to produce a flood mask overlaid in red (right column). The south-eastern area corresponds to the rice fields and wetlands around La Albufera, which suffered the most severe inundation.
+NDWI (Normalized Difference Water Index) is computed from Sentinel-2 bands: `(green − NIR) / (green + NIR)`. Positive values (blue) indicate water; negative values (red/orange) indicate land and vegetation. The contrast between the two images shows the scale of the inundation across the rice fields south of Valencia.
+
+| Before (2024-10-01) | After (2024-10-31) |
+|---|---|
+| ![NDWI pre-event](docs/ndwi_pre_event.png) | ![NDWI post-event](docs/ndwi_post_event.png) |
+
+### Flood mask — before and after the DANA event
+
+The flood mask (red overlay) is produced by applying Otsu thresholding to the NDWI and subtracting permanent water bodies (river, sea, La Albufera) so that only newly inundated pixels remain.
 
 |  | Raw Sentinel-2 (Band B03) | Flood detection overlay |
 |---|---|---|
@@ -110,41 +118,17 @@ CDSE_CLIENT_SECRET=your_client_secret
 
 ```
 dana-flood-analysis/
-├── main.py
-├── config.py
-├── benchmark.py
+├── main.py              entry point — runs the full pipeline
+├── config.py            bounding box, date range, paths and credentials
+├── benchmark.py         NDWI timing: numpy vs numba_cpu vs numba_gpu
 ├── requirements.txt
 ├── .env.example
-├── .gitignore
-├── README.md
-├── docs/              key output images (committed for README display)
+├── dana_flood_analysis.ipynb   interactive notebook with step-by-step walkthrough
 └── src/
-    ├── __init__.py
-    ├── types.py
-    ├── download/        __init__.py, sentinel.py
-    ├── preprocessing/   __init__.py, loaders.py
-    ├── indices/         __init__.py, ndwi.py
-    ├── detection/       __init__.py, masks.py
-    ├── analysis/        __init__.py, dataframe.py
-    └── visualization/   __init__.py, plots.py, video.py
+    ├── download/        Sentinel-1 and Sentinel-2 acquisition via CDSE API
+    ├── preprocessing/   GeoTIFF loading, band splitting, cloud masking, speckle filtering
+    ├── indices/         NDWI — three implementations (NumPy, Numba CPU, Numba GPU/CUDA)
+    ├── detection/       Otsu thresholding, water mask, flood mask
+    ├── analysis/        pixel-to-hectare conversion, per-date DataFrame
+    └── visualization/   flood maps, NDWI maps, area chart, benchmark chart, GIF
 ```
-
-| Module | Function | Input → Output | Description |
-|---|---|---|---|
-| `config` | constants | `.env` → BBOX, dates, paths, credentials | Loads env variables and defines global constants (bounding box, date range, paths) |
-| `download` | `download_s2` | bbox, dates → S2 tifs (B03, B08, SCL) | Authenticates with CDSE and downloads optical Sentinel-2 images (green, NIR, cloud mask) for the given area and date range |
-| `download` | `download_s1` | bbox, dates → S1 tifs (VV) | Same as above for Sentinel-1 radar images (VV polarisation), which see through clouds |
-| `preprocessing` | `load_s2` | tif → green, nir, clouds | Opens a S2 GeoTIFF, splits it into band matrices and builds a boolean cloud mask from the SCL band (classes 3, 8, 9, 10) |
-| `preprocessing` | `load_s1` | tif → VV in dB, median filtered | Opens a S1 GeoTIFF, converts values to decibels (10·log10) and applies an OpenCV median filter to reduce radar speckle |
-| `indices` | `ndwi_numpy` / `ndwi_numba_cpu` / `ndwi_numba_gpu` | green, nir → NDWI | Computes (green − nir) / (green + nir) per pixel. Positive = water, negative = land. Three implementations: plain NumPy, Numba CPU parallel, and Numba CUDA (one thread per pixel) |
-| `benchmark` | `run_benchmark` | sizes, repeats → DataFrame (impl, size, seconds) | Times the three NDWI implementations on synthetic arrays of increasing size and returns a DataFrame for comparison |
-| `detection` | `water_mask` | NDWI or VV dB → water mask | Finds the water/non-water threshold automatically with Otsu (OpenCV), then cleans isolated pixels with morphological opening and closing |
-| `detection` | `flood_mask` | water now, water before → flood mask | Subtracts permanent water bodies (river, lake, sea) by computing water_now AND NOT water_before, leaving only flood-caused water |
-| `analysis` | `build_dataframe` | masks by date → DataFrame (one row per date) | Converts pixel counts to hectares and assembles a Pandas DataFrame with one row per date (sensor, water ha, flooded ha, cloud %) |
-| `visualization` | `plot_flooded_area` / `plot_flood_map` | DataFrame or arrays → PNG | Plots flooded area over time with event line and overlays the flood mask on the satellite image |
-| `visualization` | `plot_ndwi_map` | NDWI array → PNG | Saves the NDWI colour map for each S2 date (RdYlBu: blue = water, red = land) |
-| `visualization` | `plot_benchmark` | DataFrame → PNG | Plots NDWI computation times for the three implementations on a log scale |
-| `visualization` | `make_timelapse` | frames by date → GIF | Builds an animated GIF with one frame per S2 date using PIL, painting the flood mask in red over the background |
-| `main` | `main` | — → full pipeline | Runs the full pipeline: download → preprocess → NDWI → detect → analyse → visualise |
-| `test` | sample data | — → S1/S2 GeoTIFFs | Sentinel-1/2 sample images before and after the DANA |
-| `dana_flood_analysis.ipynb` | notebook | — → interactive walkthrough | Step-by-step notebook showing each pipeline stage with outputs, benchmark comparison and explanatory markdown |
